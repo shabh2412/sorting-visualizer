@@ -6,6 +6,8 @@ import { sortingAlgorithms } from "../sortingAlgorithms";
 import AlgorithmDetails from "./AlgorithmDetails";
 import { useStepPlayback } from "../hooks/useStepPlayback";
 import { createBubbleSortSteps } from "../sortingAlgorithms/bubbleSortSteps";
+import ArrayBars from "./ArrayBars";
+import StepControls from "./StepControls";
 
 // 단계형 재생을 지원하는 알고리즘. 여기에 없는 알고리즘은 기존 자동 정렬 경로로 실행한다.
 // TODO(F3-1): A가 나머지 생성기(또는 stepGenerators 등록 객체)를 추가하면 여기에 연결한다.
@@ -15,12 +17,6 @@ const stepGenerators = {
 
 // 단계 모드가 아닐 때 매 렌더마다 새 빈 배열이 생겨 hook이 불필요하게 초기화되지 않도록 고정한다.
 const EMPTY_STEPS = [];
-
-const STEP_HIGHLIGHT_COLORS = {
-  compare: "#ff6347",
-  swap: "#32cd32",
-  write: "#32cd32",
-};
 
 const generateRandomArrayOfSizeN = (n) => {
   if (n <= 0) return [];
@@ -133,12 +129,8 @@ export const ArrayVisualiser = () => {
 
   const is_step_mode = currentStep !== null;
   const display_array = is_step_mode ? currentStep.array : array;
-  const highlight_color = is_step_mode ? STEP_HIGHLIGHT_COLORS[currentStep.type] : null;
 
   const get_bar_color = (index) => {
-    if (is_step_mode) {
-      return highlight_color && currentStep.indices.includes(index) ? highlight_color : "";
-    }
     return selected_item_idx === index ? "#ff6347" : selection_sort_idx === index ? "#32cd32" : "";
   };
 
@@ -166,35 +158,38 @@ export const ArrayVisualiser = () => {
       <ArrayLength min={min} max={max} n={n} set_n={set_n} disabled={sorting} reset_array={reset_array} reload_array={reload_array} is_not_same={JSON.stringify(array) !== JSON.stringify(prev_array)} />
 
       {/* an array visualiser */}
-      <div className="array-visualiser w-[80dvw] mx-auto flex items-end min-h-[10dvh] max-h-[10dvh] h-[10dvh]">
-        {/* TODO(F3-1 통합): C의 ArrayBars가 반영되면 <ArrayBars array={display_array} activeIndices={...} />로 교체 */}
-        {display_array.map((value, index) => (
-          <div
-            key={index}
-            className="array-visualiser-element bg-primary text-primary-content rounded m-0.5 inline-block"
-            style={{
-              height: `${(value / 10000) * 100}%`,
-              // proportional width, such that when n = 100, then also all the bars are visible in same row.
-              width: `${100 / finalised_n}%`,
-              backgroundColor: get_bar_color(index),
-            }}
-          >
-          </div>
-        ))}
-      </div>
-
-      {/* TODO(F3-1 통합): C의 StepControls가 반영되면 아래 임시 컨트롤을 교체 */}
-      {is_step_mode && (
-        <div className="w-[80dvw] mx-auto mt-4 flex flex-wrap items-center justify-center gap-2">
-          <button className="btn btn-sm" onClick={previous} disabled={!canGoPrevious}>Previous</button>
-          <button className="btn btn-sm btn-primary" onClick={isPlaying ? pause : play} disabled={!isPlaying && !canGoNext}>
-            {isPlaying ? "Pause" : "Play"}
-          </button>
-          <button className="btn btn-sm" onClick={next} disabled={!canGoNext}>Next</button>
-          <span className="label-text" aria-live="polite">
-            Step {currentStepIndex + 1} / {totalSteps} ({currentStep.type})
-          </span>
+      {is_step_mode ? (
+        <ArrayBars array={currentStep.array} activeIndices={currentStep.indices} type={currentStep.type} />
+      ) : (
+        <div className="array-visualiser w-[80dvw] mx-auto flex items-end min-h-[10dvh] max-h-[10dvh] h-[10dvh]">
+          {display_array.map((value, index) => (
+            <div
+              key={index}
+              className="array-visualiser-element bg-primary text-primary-content rounded m-0.5 inline-block"
+              style={{
+                height: `${(value / 10000) * 100}%`,
+                // proportional width, such that when n = 100, then also all the bars are visible in same row.
+                width: `${100 / finalised_n}%`,
+                backgroundColor: get_bar_color(index),
+              }}
+            >
+            </div>
+          ))}
         </div>
+      )}
+
+      {is_step_mode && (
+        <StepControls
+          currentStepIndex={currentStepIndex}
+          totalSteps={totalSteps}
+          isPlaying={isPlaying}
+          canGoPrevious={canGoPrevious}
+          canGoNext={canGoNext}
+          onPrevious={previous}
+          onNext={next}
+          onPlay={play}
+          onPause={pause}
+        />
       )}
 
       {/* terminal-like UI to display the array */}
