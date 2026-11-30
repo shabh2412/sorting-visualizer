@@ -5,29 +5,12 @@ import SortButton from "./SortButton";
 import { sortingAlgorithms } from "../sortingAlgorithms";
 import AlgorithmDetails from "./AlgorithmDetails";
 import { useStepPlayback } from "../hooks/useStepPlayback";
-
-// TODO(F3-1 통합): A의 PR이 통합 브랜치에 반영되면 아래 임시 생성기를 지우고
-// A의 createBubbleSortSteps(또는 stepGenerators 등록 객체)를 import해서 교체한다.
-const TEMP_createBubbleSortSteps = (inputArray) => {
-  const arr = [...inputArray];
-  const steps = [{ type: "start", array: [...arr], indices: [], values: [] }];
-  for (let i = 0; i < arr.length - 1; i++) {
-    for (let j = 0; j < arr.length - i - 1; j++) {
-      steps.push({ type: "compare", array: [...arr], indices: [j, j + 1], values: [arr[j], arr[j + 1]] });
-      if (arr[j] > arr[j + 1]) {
-        const before = [arr[j], arr[j + 1]];
-        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-        steps.push({ type: "swap", array: [...arr], indices: [j, j + 1], values: before });
-      }
-    }
-  }
-  steps.push({ type: "complete", array: [...arr], indices: [], values: [] });
-  return steps;
-};
+import { createBubbleSortSteps } from "../sortingAlgorithms/bubbleSortSteps";
 
 // 단계형 재생을 지원하는 알고리즘. 여기에 없는 알고리즘은 기존 자동 정렬 경로로 실행한다.
+// TODO(F3-1): A가 나머지 생성기(또는 stepGenerators 등록 객체)를 추가하면 여기에 연결한다.
 const stepGenerators = {
-  "Bubble Sort": TEMP_createBubbleSortSteps,
+  "Bubble Sort": createBubbleSortSteps,
 };
 
 // 단계 모드가 아닐 때 매 렌더마다 새 빈 배열이 생겨 hook이 불필요하게 초기화되지 않도록 고정한다.

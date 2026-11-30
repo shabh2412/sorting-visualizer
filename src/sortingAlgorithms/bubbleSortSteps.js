@@ -3,7 +3,7 @@ export function createBubbleSortSteps(inputArray) {
 
     const steps = [{
         type: "start",
-        array: [...aray],
+        array: [...array],
         indices: [],
         values: [],
     }];
@@ -14,7 +14,7 @@ export function createBubbleSortSteps(inputArray) {
 
             steps.push({
                 type: "compare",
-                array: [...aray],
+                array: [...array],
                 indices: [j, j + 1],
                 values,
             });
