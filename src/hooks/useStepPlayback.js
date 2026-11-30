@@ -65,7 +65,9 @@ export function useStepPlayback(steps, speed) {
   }, []);
 
   return {
-    currentStep: totalSteps > 0 ? steps[currentStepIndex] : null,
+    // 새 배열/알고리즘의 Step 목록으로 바뀌는 렌더에서는 이전 인덱스가
+    // 새 목록의 길이를 넘어갈 수 있으므로, 유효하지 않은 인덱스는 null로 취급한다.
+    currentStep: steps?.[currentStepIndex] ?? null,
     currentStepIndex,
     totalSteps,
     isPlaying,
