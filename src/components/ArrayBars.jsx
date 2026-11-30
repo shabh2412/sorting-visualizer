@@ -24,7 +24,7 @@ const ArrayBars = ({ array, activeIndices = [], type = "" }) => {
         return (
           <div
             key={index}
-            className="array-bars-element bg-primary rounded m-0.5"
+            className={`array-bars-element bg-primary rounded m-0.5 ${is_active ? "outline outline-2 outline-base-content" : ""}`}
             title={`${value}`}
             style={{
               height: `${Math.max((value / max) * 100, 1)}%`,
