@@ -56,40 +56,37 @@ export const quickSort = {
   difficulty: "medium",
   tags: ["quick", "sorting", "algorithm"],
   steps: [
-    "Select a pivot element from the array.",
-    "Partition the array into two subarrays: elements less than the pivot and elements greater than or equal to the pivot.",
-    "Recursively apply the above steps to the subarrays.",
-    "Combine the subarrays to get the sorted array."
+    "Choose the last value in the active range as the pivot.",
+    "Scan the range and compare each value with the pivot.",
+    "Move values smaller than the pivot to its left side.",
+    "Place the pivot between the smaller and greater-or-equal values.",
+    "Recursively sort the left and right ranges."
   ],
-  code: `
-    // Quick Sort
-    function quickSort(arr) {
-      if (arr.length <= 1) {
-        return arr;
+  code: `function quickSort(arr, low = 0, high = arr.length - 1) {
+  if (low >= high) return;
+
+  const pivot = arr[high];
+  let boundary = low - 1;
+  for (let scan = low; scan < high; scan++) {
+    if (arr[scan] < pivot) {
+      boundary++;
+      if (boundary !== scan) {
+        [arr[boundary], arr[scan]] = [arr[scan], arr[boundary]];
       }
-
-      const pivot = arr[arr.length - 1];
-      const left = [];
-      const right = [];
-
-      for (let i = 0; i < arr.length - 1; i++) {
-        if (arr[i] < pivot) {
-          left.push(arr[i]);
-        } else {
-          right.push(arr[i]);
-        }
-      }
-
-      return [...quickSort(left), pivot, ...quickSort(right)];
     }
+  }
 
-    quickSort([8, 5, 2, 9, 5, 6, 3]);
-  `,
+  [arr[boundary + 1], arr[high]] = [arr[high], arr[boundary + 1]];
+  const pivotIndex = boundary + 1;
+  quickSort(arr, low, pivotIndex - 1);
+  quickSort(arr, pivotIndex + 1, high);
+}`,
   algorithm_in_english: [
-    "Select a pivot element from the array.",
-    "Partition the array into two subarrays: elements less than the pivot and elements greater than or equal to the pivot.",
-    "Recursively apply the above steps to the subarrays.",
-    "Combine the subarrays to get the sorted array."
+    "Choose the last value in the active range as the pivot.",
+    "Scan the active range and compare each value with the pivot.",
+    "Move values smaller than the pivot to its left side.",
+    "Place the pivot between the smaller and greater-or-equal values.",
+    "Repeat the process recursively for the left and right ranges."
   ],
   use_cases: [
     "Quick Sort is efficient for large datasets due to its average-case time complexity of O(n log n).",
